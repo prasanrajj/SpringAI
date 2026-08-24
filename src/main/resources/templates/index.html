@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Website Generator</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family:
+                Inter,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #f7f7f8,
+                    #ececf1
+                );
+
+            color: #171717;
+        }
+
+        .app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+
+            background: rgba(255,255,255,0.88);
+
+            backdrop-filter: blur(15px);
+
+            border-bottom:
+                1px solid rgba(0,0,0,0.08);
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            opacity: 0.5;
+        }
+
+        .status {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .workspace {
+            flex: 1;
+
+            display: grid;
+
+            grid-template-columns:
+                390px
+                1fr;
+
+            gap: 20px;
+
+            padding: 20px;
+        }
+
+        .panel {
+            background: white;
+
+            border-radius: 18px;
+
+            border:
+                1px solid rgba(0,0,0,0.08);
+
+            box-shadow:
+                0 10px 35px rgba(0,0,0,0.06);
+        }
+
+        .control-panel {
+            padding: 24px;
+
+            display: flex;
+            flex-direction: column;
+        }
+
+        .control-panel h1 {
+            margin: 0 0 8px;
+
+            font-size: 27px;
+
+            letter-spacing: -1px;
+        }
+
+        .description {
+            margin: 0 0 24px;
+
+            color: #666;
+
+            line-height: 1.5;
+
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+
+            min-height: 270px;
+
+            resize: vertical;
+
+            border:
+                1px solid #d8d8dc;
+
+            border-radius: 13px;
+
+            padding: 16px;
+
+            font-size: 15px;
+
+            line-height: 1.5;
+
+            font-family: inherit;
+
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #777;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(0,0,0,0.06);
+        }
+
+        .buttons {
+            display: flex;
+
+            gap: 10px;
+
+            margin-top: 14px;
+        }
+
+        button {
+            flex: 1;
+
+            border: 0;
+
+            border-radius: 11px;
+
+            padding: 13px 16px;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition:
+                transform .15s ease,
+                opacity .15s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+            transform: none;
+        }
+
+        .generate {
+            background: #111;
+            color: white;
+        }
+
+        .download {
+            background: #e9e9ec;
+            color: #111;
+        }
+
+        .examples {
+            margin-top: 22px;
+        }
+
+        .examples-title {
+            font-size: 12px;
+
+            font-weight: 700;
+
+            text-transform: uppercase;
+
+            letter-spacing: 1px;
+
+            color: #888;
+
+            margin-bottom: 10px;
+        }
+
+        .example {
+            padding: 11px 13px;
+
+            background: #f7f7f8;
+
+            border-radius: 10px;
+
+            font-size: 13px;
+
+            color: #555;
+
+            margin-bottom: 7px;
+
+            cursor: pointer;
+
+            transition: background .15s;
+        }
+
+        .example:hover {
+            background: #ededf0;
+        }
+
+        .preview-panel {
+            display: flex;
+            flex-direction: column;
+
+            overflow: hidden;
+        }
+
+        .preview-header {
+            height: 55px;
+
+            padding: 0 18px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            border-bottom:
+                1px solid #eee;
+
+            flex-shrink: 0;
+        }
+
+        .preview-title {
+            font-size: 13px;
+
+            font-weight: 700;
+        }
+
+        .browser-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .browser-dot {
+            width: 8px;
+            height: 8px;
+
+            border-radius: 50%;
+
+            background: #ccc;
+        }
+
+        iframe {
+            flex: 1;
+
+            width: 100%;
+
+            min-height: 700px;
+
+            border: 0;
+
+            background: white;
+        }
+
+        .loading {
+            position: fixed;
+
+            inset: 0;
+
+            display: none;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background:
+                rgba(255,255,255,0.82);
+
+            backdrop-filter: blur(5px);
+
+            z-index: 100;
+        }
+
+        .loading-box {
+            background: white;
+
+            padding: 28px 35px;
+
+            border-radius: 16px;
+
+            box-shadow:
+                0 15px 50px rgba(0,0,0,0.15);
+
+            text-align: center;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+
+            margin:
+                0 auto 15px;
+
+            border:
+                3px solid #ddd;
+
+            border-top-color: #111;
+
+            border-radius: 50%;
+
+            animation:
+                spin .8s linear infinite;
+        }
+
+        @keyframes spin {
+
+            to {
+                transform: rotate(360deg);
+            }
+
+        }
+
+        @media(max-width: 900px) {
+
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            iframe {
+                min-height: 600px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <header>
+
+        <div class="logo">
+            AI Website<span>Generator</span>
+        </div>
+
+        <div class="status" id="status">
+            Ready
+        </div>
+
+    </header>
+
+
+    <main class="workspace">
+
+        <section class="panel control-panel">
+
+            <h1>
+                Create a website
+            </h1>
+
+            <p class="description">
+
+                Describe the website you want.
+                Gemini will create the structure,
+                design, code and images.
+
+            </p>
+
+
+            <textarea
+                    id="prompt"
+                    placeholder="Example: Create a premium portfolio website for a Java full-stack developer. Include a hero section, skills, projects, experience, about section, contact form and responsive mobile design.">
+            </textarea>
+
+
+            <div class="buttons">
+
+                <button
+                        class="generate"
+                        id="generateButton"
+                        onclick="generateWebsite()">
+
+                    Generate Website
+
+                </button>
+
+
+                <button
+                        class="download"
+                        id="downloadButton"
+                        onclick="downloadWebsite()"
+                        disabled>
+
+                    Download ZIP
+
+                </button>
+
+            </div>
+
+
+            <div class="examples">
+
+                <div class="examples-title">
+                    Try an example
+                </div>
+
+                <div
+                        class="example"
+                        onclick="useExample(this)">
+
+                    Modern developer portfolio
+                    with projects and contact form
+
+                </div>
+
+                <div
+                        class="example"
+                        onclick="useExample(this)">
+
+                    Premium restaurant website
+                    with menu and reservations
+
+                </div>
+
+                <div
+                        class="example"
+                        onclick="useExample(this)">
+
+                    SaaS landing page for an AI startup
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="panel preview-panel">
+
+            <div class="preview-header">
+
+                <div class="preview-title">
+                    Live Preview
+                </div>
+
+                <div class="browser-dots">
+
+                    <div class="browser-dot"></div>
+                    <div class="browser-dot"></div>
+                    <div class="browser-dot"></div>
+
+                </div>
+
+            </div>
+
+            <iframe
+                    id="previewFrame"
+                    title="Generated Website Preview">
+            </iframe>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<div
+        class="loading"
+        id="loading">
+
+    <div class="loading-box">
+
+        <div class="spinner"></div>
+
+        <strong>
+            Gemini is building your website...
+        </strong>
+
+        <p>
+            Creating design, code and images.
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    let generatedWebsite = null;
+
+
+    function useExample(element) {
+
+        document.getElementById("prompt").value =
+            element.innerText.trim();
+
+    }
+
+
+    async function generateWebsite() {
+
+        const prompt =
+            document
+                .getElementById("prompt")
+                .value
+                .trim();
+
+
+        if (!prompt) {
+
+            alert(
+                "Please describe the website you want."
+            );
+
+            return;
+        }
+
+
+        const generateButton =
+            document.getElementById(
+                "generateButton"
+            );
+
+        const downloadButton =
+            document.getElementById(
+                "downloadButton"
+            );
+
+        const loading =
+            document.getElementById(
+                "loading"
+            );
+
+        const status =
+            document.getElementById(
+                "status"
+            );
+
+
+        generatedWebsite = null;
+
+        downloadButton.disabled = true;
+
+        generateButton.disabled = true;
+
+        loading.style.display = "flex";
+
+        status.innerText =
+            "Generating...";
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/website/generate",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "text/plain"
+                        },
+
+                        body: prompt
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                const errorText =
+                    await response.text();
+
+                throw new Error(
+                    errorText ||
+                    "Website generation failed."
+                );
+            }
+
+
+            generatedWebsite =
+                await response.json();
+
+
+            /*
+             * Construct the preview locally.
+             */
+            let html =
+                generatedWebsite.html;
+
+
+            /*
+             * Inject CSS.
+             */
+            html =
+                injectStyles(
+                    html,
+                    generatedWebsite.css
+                );
+
+
+            /*
+             * Inject JavaScript.
+             */
+            html =
+                injectScript(
+                    html,
+                    generatedWebsite.javascript
+                );
+
+
+            /*
+             * Replace image paths
+             * with generated images.
+             */
+            if (generatedWebsite.images) {
+
+                for (
+                    const path in
+                    generatedWebsite.images
+                ) {
+
+                    const base64 =
+                        generatedWebsite
+                            .images[path];
+
+
+                    const dataUrl =
+                        "data:image/png;base64," +
+                        base64;
+
+
+                    html =
+                        html.split(
+                            path
+                        ).join(
+                            dataUrl
+                        );
+
+
+                    html =
+                        html.split(
+                            "./" + path
+                        ).join(
+                            dataUrl
+                        );
+
+                }
+
+            }
+
+
+            document
+                .getElementById(
+                    "previewFrame"
+                )
+                .srcdoc = html;
+
+
+            downloadButton.disabled =
+                false;
+
+
+            status.innerText =
+                "Website ready";
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(
+                "Generation failed:\n\n" +
+                error.message
+            );
+
+            status.innerText =
+                "Generation failed";
+
+        } finally {
+
+            generateButton.disabled =
+                false;
+
+            loading.style.display =
+                "none";
+        }
+    }
+
+
+    function injectStyles(
+        html,
+        css
+    ) {
+
+        const style =
+            "<style>\n" +
+            css +
+            "\n</style>";
+
+
+        if (
+            html.includes(
+                "</head>"
+            )
+        ) {
+
+            return html.replace(
+                "</head>",
+                style +
+                "</head>"
+            );
+
+        }
+
+
+        return style + html;
+    }
+
+
+    function injectScript(
+        html,
+        javascript
+    ) {
+
+        const script =
+            "<script>\n" +
+            javascript +
+            "\n<\/script>";
+
+
+        if (
+            html.includes(
+                "</body>"
+            )
+        ) {
+
+            return html.replace(
+                "</body>",
+                script +
+                "</body>"
+            );
+
+        }
+
+
+        return html + script;
+    }
+
+
+    async function downloadWebsite() {
+
+        if (!generatedWebsite) {
+
+            alert(
+                "Generate a website first."
+            );
+
+            return;
+        }
+
+
+        const button =
+            document.getElementById(
+                "downloadButton"
+            );
+
+
+        button.disabled = true;
+
+        button.innerText =
+            "Preparing ZIP...";
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/website/download",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body:
+                            JSON.stringify(
+                                generatedWebsite
+                            )
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "ZIP creation failed."
+                );
+            }
+
+
+            const blob =
+                await response.blob();
+
+
+            const url =
+                URL.createObjectURL(
+                    blob
+                );
+
+
+            const link =
+                document.createElement(
+                    "a"
+                );
+
+
+            link.href = url;
+
+            link.download =
+                "generated-website.zip";
+
+
+            document.body.appendChild(
+                link
+            );
+
+            link.click();
+
+            link.remove();
+
+
+            URL.revokeObjectURL(
+                url
+            );
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(
+                "Download failed:\n\n" +
+                error.message
+            );
+
+        } finally {
+
+            button.disabled =
+                false;
+
+            button.innerText =
+                "Download ZIP";
+        }
+    }
+
+</script>
+
+</body>
+
+</html>
